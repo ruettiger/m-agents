@@ -1,0 +1,46 @@
+# Block Blast 智能营销系统 - 默认配置
+
+# 通用设置
+common:
+  seed: 42
+  device: "cpu"  # cpu / cuda / mps
+
+# 阶段 1：素材选择 (Contextual Bandit)
+stage1_creative:
+  n_creatives: 20           # 素材数量
+  n_regions: 8              # 地区数量
+  n_devices: 3              # 设备类型数量 (mobile/tablet/desktop)
+  n_time_slots: 4           # 时段数量
+  episodes: 10000           # 训练轮次
+  eval_interval: 500        # 评估间隔
+  epsilon: 0.1              # Epsilon-Greedy 参数
+  ucb_c: 2.0                # UCB 探索参数
+  linucb_alpha: 1.0         # LinUCB 探索参数
+
+# 阶段 2：竞价优化 (Deep RL)
+stage2_bidding:
+  daily_budget: 10000       # 日预算 ($)
+  min_bid: 0.1              # 最低出价 ($)
+  max_bid: 10.0             # 最高出价 ($)
+  steps_per_episode: 96     # 每天96步 (15分钟/步)
+  estimated_ltv: 5.0        # 每安装预估 LTV ($)
+  window_size: 10           # 滑动窗口大小
+  total_timesteps: 100000   # 训练步数
+  algorithm: "SAC"          # SAC / DDPG
+  learning_rate: 3e-4
+
+# 阶段 3：预算分配 (Multi-Objective RL)
+stage3_budget:
+  total_budget: 100000      # 总预算 ($)
+  channels: ["facebook", "google", "tiktok"]
+  regions: ["us", "in", "br", "id"]
+  total_timesteps: 200000
+  algorithm: "PPO"
+
+# 阶段 4：用户生命周期 (Offline RL)
+stage4_lifecycle:
+  actions: ["none", "push", "reward", "promo"]
+  churn_penalty: -10
+  return_reward: 1
+  payment_multiplier: 1.0
+  algorithm: "CQL"          # CQL / BCQ
